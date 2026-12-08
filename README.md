@@ -46,7 +46,8 @@ Each refresh:
 - bypasses the relay's cached HTML so a refresh retrieves newly published lessons;
 - discovers all week identifiers currently published by BSU, including weeks
   added after this application was written;
-- parses every class and calculates its timezone-aware end time;
+- skips Russian language classes for international students and calculates
+  timezone-aware end times for the remaining classes;
 - writes the snapshot atomically only when the timetable or source update time
   changed;
 - leaves the previous snapshot intact if downloading or parsing fails.

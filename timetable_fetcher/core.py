@@ -245,7 +245,7 @@ def parse_timetable(
         raise ParseError("Expected exactly one timetable body")
 
     current_day: date | None = None
-    class_count = 0
+    source_class_count = 0
     for row in _direct_children(bodies[0], "tr"):
         raw_week = row.attrs.get("vl", "").strip()
         if not raw_week:
@@ -282,6 +282,9 @@ def parse_timetable(
         subject, teacher, room = (_text(cell) for cell in cells[1:])
         if not subject:
             raise ParseError("A class row has no subject")
+        source_class_count += 1
+        if re.search(r"\bрусский\s+язык\b", subject, re.IGNORECASE):
+            continue
         weeks[week_start].setdefault(current_day, []).append(
             {
                 "start_time": starts_at.strftime("%H:%M"),
@@ -294,9 +297,8 @@ def parse_timetable(
                 "subgroup": subgroup,
             }
         )
-        class_count += 1
 
-    if class_count == 0:
+    if source_class_count == 0:
         raise ParseError("The timetable contains no classes")
 
     week_payloads: list[dict[str, object]] = []

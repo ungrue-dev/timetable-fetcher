@@ -96,6 +96,19 @@ class ParserTests(unittest.TestCase):
             "Higher Mathematics (Lecture)",
         )
 
+    def test_skips_russian_but_keeps_belarusian_and_foreign_language(self) -> None:
+        html = self.html.replace(
+            "Foreign Language", 'Доп. виды обучения "Русский язык как иностранный"', 1
+        ).replace("Concepts of Digital Business", "Белорусский язык")
+        payload = parse_timetable(html)
+        subjects = [
+            event["subject"]
+            for week in payload["weeks"]
+            for day in week["days"]
+            for event in day["classes"]
+        ]
+        self.assertEqual(subjects, ["Foreign Language (Practical lesson)", "Белорусский язык (Lecture)"])
+
     def test_missing_schedule_is_rejected(self) -> None:
         with self.assertRaises(ParseError):
             parse_timetable("<html><h1>653</h1></html>")

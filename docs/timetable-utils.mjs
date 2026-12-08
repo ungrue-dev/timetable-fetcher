@@ -68,6 +68,8 @@ function subgroupNumber(subgroup) {
 }
 
 export function classMatchesFilter(event, filter) {
+  // Older browser snapshots can still contain Russian language classes.
+  if (/(?:^|[^\p{L}])русский\s+язык(?!\p{L})/iu.test(event.subject)) return false;
   if (filter === "all") return true;
   const subgroup = subgroupNumber(event.subgroup);
   return subgroup === null || subgroup === String(filter);

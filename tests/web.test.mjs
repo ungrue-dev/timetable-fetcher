@@ -72,6 +72,14 @@ test("subgroup filters retain shared classes", () => {
   assert.equal(classMatchesFilter(subgroupTwo, "1"), false);
 });
 
+test("old snapshots hide Russian language for every subgroup and keep Belarusian", () => {
+  const russian = { ...shared, subject: 'Доп. виды обучения "Русский язык как иностранный"' };
+  const belarusian = { ...shared, subject: "Белорусский язык (проф. лексика)" };
+  for (const filter of ["all", "1", "2"]) {
+    assert.deepEqual(filterClasses([russian, belarusian], filter), [belarusian]);
+  }
+});
+
 test("live state respects exact class boundaries", () => {
   const before = getLiveState(timetable, "1", new Date("2026-09-08T06:59:00Z"));
   assert.equal(before.kind, "next");
