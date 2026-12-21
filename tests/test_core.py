@@ -66,6 +66,17 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(classes[0]["teacher"], "Ваценко Екатерина Викторовна")
         self.assertEqual(classes[0]["room"], "ул. Обойная 7, 301")
 
+    def test_physical_education_lasts_50_minutes(self) -> None:
+        for kind in ("Лекция", "Практическое занятие"):
+            with self.subTest(kind=kind):
+                html = self.html.replace(
+                    "Foreign Language (Practical lesson)", f"Физическая культура ({kind})", 1
+                )
+                classes = parse_timetable(html)["weeks"][0]["days"][0]["classes"]
+                self.assertEqual(classes[0]["end_time"], "15:35")
+                self.assertEqual(classes[1]["end_time"], "15:00")
+                self.assertEqual(classes[1]["ends_at"], "2026-09-01T15:00:00+03:00")
+
     def test_end_time_can_cross_midnight(self) -> None:
         payload = parse_timetable(self.html, published_at=PUBLISHED)
         event = payload["weeks"][1]["days"][0]["classes"][0]

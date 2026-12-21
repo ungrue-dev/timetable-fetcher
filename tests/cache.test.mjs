@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { buildIcs, getLiveState } from "../docs/timetable-utils.mjs";
 import { readSavedTimetable, saveTimetable, newestTimetable, timetableChanged } from "../docs/timetable-cache.mjs";
 
 const bundled = {
@@ -18,6 +19,22 @@ test("a successful refresh survives a reload and an older bundled snapshot", () 
   assert.deepEqual(newestTimetable(readSavedTimetable(storage), bundled), saved);
   assert.deepEqual(newestTimetable(readSavedTimetable(storage), null), saved);
   assert.equal(newestTimetable(bundled, saved), saved);
+});
+
+test("cached PE ends after 50 minutes in the timetable, countdown and calendar", () => {
+  const pe = {
+    subject: "Физическая культура (Практическое занятие)",
+    starts_at: "2026-09-09T09:30:00+03:00", ends_at: "2026-09-09T10:55:00+03:00",
+    start_time: "09:30", end_time: "10:55",
+  };
+  const weeks = [{ starts_on: "2026-09-07", days: [{ date: "2026-09-09", classes: [pe] }] }];
+  const data = readSavedTimetable({ getItem: () => JSON.stringify({ ...saved, weeks }) });
+  const event = data.weeks[0].days[0].classes[0];
+  assert.equal(event.end_time, "10:20");
+  assert.equal(event.ends_at, "2026-09-09T10:20:00+03:00");
+  assert.equal(getLiveState(data, "all", new Date(pe.starts_at)).minutes, 50);
+  assert.equal(getLiveState(data, "all", new Date(event.ends_at)).kind, "none");
+  assert.match(buildIcs(event), /DTEND:20260909T072000Z/);
 });
 
 test("damaged, unrelated, or blocked storage does not break the timetable", () => {

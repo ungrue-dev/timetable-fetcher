@@ -25,6 +25,7 @@ SOURCE_URL = "https://sb.bsu.by/raspisanie/map-653__engl_.xml"
 GROUP_ID = "653"
 TIMEZONE_NAME = "Europe/Minsk"
 CLASS_DURATION_MINUTES = 85
+PE_DURATION_MINUTES = 50
 SCHEMA_VERSION = 1
 USER_AGENT = "BSU-Timetable-Fetcher/1.0 (local timetable app)"
 HTML_RELAY_URL = "https://r.jina.ai/"
@@ -277,7 +278,6 @@ def parse_timetable(
         start_time = _parse_time(time_lines[0])
         subgroup = " ".join(time_lines[1:]) or None
         starts_at = datetime.combine(current_day, start_time, tzinfo=timezone)
-        ends_at = starts_at + timedelta(minutes=CLASS_DURATION_MINUTES)
 
         subject, teacher, room = (_text(cell) for cell in cells[1:])
         if not subject:
@@ -285,6 +285,9 @@ def parse_timetable(
         source_class_count += 1
         if re.search(r"\bрусский\s+язык\b", subject, re.IGNORECASE):
             continue
+        is_pe = re.match(r"Физическая\s+культура\b", subject, re.IGNORECASE)
+        duration = PE_DURATION_MINUTES if is_pe else CLASS_DURATION_MINUTES
+        ends_at = starts_at + timedelta(minutes=duration)
         weeks[week_start].setdefault(current_day, []).append(
             {
                 "start_time": starts_at.strftime("%H:%M"),

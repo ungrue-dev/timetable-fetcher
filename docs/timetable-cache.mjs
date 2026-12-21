@@ -6,6 +6,19 @@ export function readSavedTimetable(storage) {
   try {
     const data = validateTimetable(JSON.parse((storage ?? globalThis.localStorage).getItem(CACHE_KEY)));
     if (data.group.id !== "653" || !Number.isFinite(Date.parse(data.published_at))) return null;
+    // Older snapshots used 85 minutes for PE. Keep the source's local UTC offset.
+    for (const week of data.weeks) {
+      for (const day of week.days) {
+        for (const event of day.classes) {
+          if (!/^Физическая\s+культура(?!\p{L})/iu.test(event.subject)) continue;
+          if (Date.parse(event.ends_at) - Date.parse(event.starts_at) !== 85 * 60000) continue;
+          const localStart = Date.parse(event.starts_at.slice(0, 19) + "Z");
+          const end = new Date(localStart + 50 * 60000).toISOString();
+          event.end_time = end.slice(11, 16);
+          event.ends_at = end.slice(0, 19) + event.starts_at.slice(19);
+        }
+      }
+    }
     return data;
   } catch {
     return null;

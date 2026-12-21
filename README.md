@@ -4,9 +4,8 @@ A local, minimal timetable application with a light sage palette for BSU group 6
 the current or next class, today's agenda, every published week, subgroup
 filters, rooms, teachers, and calculated class end times.
 
-The BSU source only publishes start times. This application calculates each end
-time as 85 minutes after the start: two 40-minute periods and a five-minute
-break.
+BSU publishes only start times. Physical education classes last 50 minutes.
+All other classes use the default of 85 minutes, including a five-minute break.
 
 ## Install and run
 
